@@ -34,6 +34,27 @@ body {
     align-items: center;
     z-index: 100;
 }
+.nav-left-group {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.lang-switch-btn {
+    color: #ffffff;
+    text-decoration: none;
+    font-size: 13px;
+    letter-spacing: 1.5px;
+    border: 1px solid rgba(255, 255, 255, 0.7);
+    border-radius: 4px;
+    padding: 3px 8px;
+    transition: opacity 0.2s, background-color 0.2s;
+}
+
+.lang-switch-btn:hover {
+    opacity: 0.85;
+    background-color: rgba(255, 255, 255, 0.15);
+}
 
 .menu-toggle-btn {
     font-size: 24px;
@@ -315,8 +336,11 @@ h1 {
 <body>
 
 <header class="top-navbar">
-    <div class="menu-toggle-btn" onclick="toggleMenu()">
-        <i class="fas fa-bars"></i>
+    <div class="nav-left-group">
+        <div class="menu-toggle-btn" onclick="toggleMenu()">
+            <i class="fas fa-bars"></i>
+        </div>
+        <a href="about-en.html" class="lang-switch-btn" title="Switch to English">EN</a>
     </div>
     <div class="search-toggle-btn" onclick="openSearch()">
         <i class="fas fa-search"></i>
