@@ -41,13 +41,19 @@ body {
 }
 
 .lang-switch-btn {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    width: 44px;
+    height: 24px;
+    box-sizing: border-box;
     color: #ffffff;
     text-decoration: none;
     font-size: 13px;
     letter-spacing: 1.5px;
+    text-indent: 1.5px; /* 抵銷 letter-spacing 造成的右偏，讓文字完全置中 */
     border: 1px solid rgba(255, 255, 255, 0.7);
     border-radius: 4px;
-    padding: 3px 8px;
     transition: opacity 0.2s, background-color 0.2s;
 }
 
