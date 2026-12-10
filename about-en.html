@@ -49,13 +49,19 @@ body {
 .menu-toggle-btn:hover { opacity: 0.7; }
 
 .lang-switch-btn {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    width: 48px;
+    height: 24px;
+    box-sizing: border-box;
     color: #ffffff;
     text-decoration: none;
     font-size: 13px;
     letter-spacing: 1.5px;
+    text-indent: 1.5px; /* 抵銷 letter-spacing 造成的右偏，讓文字完全置中 */
     border: 1px solid rgba(255, 255, 255, 0.7);
     border-radius: 4px;
-    padding: 3px 8px;
     transition: opacity 0.2s, background-color 0.2s;
 }
 .lang-switch-btn:hover {
@@ -426,7 +432,7 @@ h1 {
         <ul class="info-list">
             <li class="info-item"><span class="info-year">2027</span><span class="info-text">Memory: Egg &amp; Tomato Picture Book &amp; Zine Mini Market, boven Magazine Market, Taipei, Taiwan.</span></li>
             <li class="info-item"><span class="info-year">2026</span><span class="info-text">TDCC Art Award, King Car Culture &amp; Art Center, Taipei, Taiwan.</span></li>
-            <li class="info-item"><span class="info-year"></span><span class="info-text">Young Art Kaohsiung, The Pier-2 art center P3, Kaohsiung, Taiwan. (Awarded the jury seal) (Jury Award)</span></li>
+            <li class="info-item"><span class="info-year"></span><span class="info-text">Young Art Kaohsiung, The Pier-2 art center P3, Kaohsiung, Taiwan. (Awarded the jury seal)</span></li>
             <li class="info-item"><span class="info-year"></span><span class="info-text">The Fake Art Book Fair: Zines for Change, Creative Space in Songshan Cultural and Creative Park, Taipei, Taiwan.</span></li>
             <li class="info-item"><span class="info-year"></span><span class="info-text">Song of Youth: Brushing the Sun, Bluerider ART, Taipei, Taiwan.</span></li>
             <li class="info-item"><span class="info-year"></span><span class="info-text">zine・zip, City Wind Books, Kaohsiung, Taiwan.</span></li>
