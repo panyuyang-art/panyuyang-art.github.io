@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>About / CV - Pan Yu-Yang</title>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<style>
+body {
+    font-family: Helvetica, Arial, sans-serif;
+    margin: 0;
+    padding: 0;
+    background-color: rgb(235, 122, 119); /* 🎨 甚三紅 R:235, G:122, B:119 */
+    color: #ffffff;            
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+
+/* ==========================================
+   頂部導覽列 (位置絕對固定，不影響主內容)
+   ========================================== */
+.top-navbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    padding: 30px 40px;
+    box-sizing: border-box;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 100;
+}
+
+.nav-left-group {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.menu-toggle-btn {
+    font-size: 24px;
+    cursor: pointer;
+    transition: opacity 0.2s;
+}
+.menu-toggle-btn:hover { opacity: 0.7; }
+
+.lang-switch-btn {
+    color: #ffffff;
+    text-decoration: none;
+    font-size: 13px;
+    letter-spacing: 1.5px;
+    border: 1px solid rgba(255, 255, 255, 0.7);
+    border-radius: 4px;
+    padding: 3px 8px;
+    transition: opacity 0.2s, background-color 0.2s;
+}
+.lang-switch-btn:hover {
+    opacity: 0.85;
+    background-color: rgba(255, 255, 255, 0.15);
+}
+
+.search-toggle-btn {
+    font-size: 22px;
+    cursor: pointer;
+    transition: opacity 0.2s;
+}
+.search-toggle-btn:hover { opacity: 0.7; }
+
+/* ==========================================
+   📐 浮空下拉式小側欄 panel（白底粉紅字）
+   ========================================== */
+.nav-panel {
+    position: fixed;
+    top: 70px;         
+    left: 40px;        
+    width: 170px;      
+    background-color: #ffffff; 
+    z-index: 90;
+    box-sizing: border-box;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08); 
+    border-radius: 6px;
+    
+    max-height: 0;
+    overflow: hidden;
+    opacity: 0;
+    padding: 0 20px;   
+    transition: max-height 0.35s ease-in-out, opacity 0.25s ease-in-out, padding 0.35s ease-in-out;
+}
+
+.nav-panel.open {
+    max-height: 450px; 
+    opacity: 1;
+    padding: 15px 20px; 
+}
+
+.home-icon-btn {
+    display: flex;            
+    justify-content: flex-start; 
+    align-items: center;
+    color: rgb(235, 122, 119); 
+    font-size: 18px;
+    padding: 12px 0 6px 0;    
+    text-decoration: none;
+    transition: opacity 0.2s;
+    width: 100%;
+    border-bottom: none;      
+    margin-bottom: 15px;      
+}
+.home-icon-btn i {
+    text-align: left;         
+    margin-left: 0;
+}
+.home-icon-btn:hover { opacity: 0.7; }
+
+.menu-item {
+    display: block;
+    text-decoration: none;
+    color: rgb(235, 122, 119); 
+    font-size: 14px;       
+    padding: 10px 0;
+    cursor: pointer;
+    letter-spacing: 1.5px;
+    border-bottom: none;   
+    text-align: left;         
+}
+.menu-item:hover { opacity: 0.7; }
+
+.menu-item.active {
+    font-weight: bold;
+}
+
+.submenu {
+    max-height: 0;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding-left: 10px;
+    margin-left: 2px;
+    border-left: 1px solid rgba(235, 122, 119, 0.3); 
+    transition: max-height 0.3s ease-in-out, margin-top 0.3s ease-in-out;
+}
+.submenu.open {
+    max-height: 140px;
+    margin-top: 8px;
+    margin-bottom: 8px;
+}
+.submenu-item {
+    text-decoration: none;
+    color: rgba(235, 122, 119, 0.7); 
+    font-size: 13px;       
+    letter-spacing: 1px;
+    text-align: left;
+}
+.submenu-item:hover { color: rgb(235, 122, 119); } 
+
+/* ==========================================
+   🔍 搜尋功能彈出視窗與結果顯示
+   ========================================== */
+.search-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100vh;
+    background-color: rgba(0, 0, 0, 0.88); 
+    z-index: 300;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start; 
+    align-items: center;
+    padding-top: 15vh;
+    box-sizing: border-box;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+}
+.search-overlay.open {
+    opacity: 1;
+    pointer-events: auto;
+}
+.close-search-btn {
+    position: absolute;
+    top: 30px;
+    right: 40px;
+    font-size: 26px;
+    cursor: pointer;
+    color: #fff;
+}
+.search-box {
+    width: 80%;
+    max-width: 500px;
+    text-align: center;
+}
+.search-input {
+    width: 100%;
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid #ffffff;
+    padding: 10px;
+    color: #ffffff;
+    font-size: 22px;
+    outline: none;
+    letter-spacing: 1.5px;
+    text-align: center;
+}
+.search-results {
+    width: 80%;
+    max-width: 500px;
+    margin-top: 30px;
+    max-height: 50vh;
+    overflow-y: auto;
+    text-align: left;
+}
+.result-item {
+    display: block;
+    background-color: rgba(255, 255, 255, 0.1);
+    padding: 15px 20px;
+    margin-bottom: 12px;
+    border-radius: 6px;
+    text-decoration: none;
+    color: #ffffff;
+    transition: background-color 0.2s ease, transform 0.2s ease;
+}
+.result-item:hover {
+    background-color: rgba(255, 255, 255, 0.2);
+    transform: translateY(-2px);
+}
+.result-title {
+    font-size: 16px;
+    font-weight: bold;
+    margin-bottom: 5px;
+    color: rgb(235, 122, 119); 
+}
+.result-desc {
+    font-size: 13px;
+    color: #cccccc;
+    letter-spacing: 0.5px;
+}
+.no-result {
+    text-align: center;
+    color: #aaaaaa;
+    font-size: 14px;
+    margin-top: 20px;
+}
+
+/* ==========================================
+   📄 中央履歷主要內容區
+   ========================================== */
+.main-content {
+    padding: 140px 40px 80px 40px;
+    box-sizing: border-box;
+    max-width: 800px; 
+    margin: 0 auto; 
+    position: relative;
+    z-index: 10; 
+}
+
+h1 {
+    font-size: 32px;
+    font-weight: 300;
+    margin-bottom: 50px;
+    letter-spacing: 3px;
+    color: #ffffff; 
+    text-align: left;
+}
+
+.resume-section {
+    margin-bottom: 50px;
+}
+
+.section-title {
+    font-size: 18px;
+    font-weight: normal;
+    color: #ffffff; 
+    border-bottom: 1px solid rgba(255, 255, 255, 0.4); 
+    padding-bottom: 10px;
+    margin-bottom: 25px;
+    letter-spacing: 1.5px;
+}
+
+.sub-section-title {
+    font-size: 15px;
+    font-weight: bold;
+    color: #ffffff; 
+    margin: 30px 0 12px 0;
+    letter-spacing: 1px;
+}
+
+.info-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.info-item {
+    font-size: 14px;
+    line-height: 1.8;
+    color: rgba(255, 255, 255, 0.9); 
+    margin-bottom: 12px;
+    display: flex; 
+}
+
+.info-year {
+    width: 110px;
+    flex-shrink: 0;
+    color: #ffffff; 
+    font-weight: bold;
+}
+
+.info-text {
+    flex-grow: 1;
+}
+
+@media (max-width: 768px) {
+    .top-navbar { padding: 25px 25px; }
+    .nav-panel { left: 25px; top: 65px; } 
+    .close-search-btn { right: 25px; top: 25px; }
+    .main-content { padding: 120px 25px 60px 25px; }
+    h1 { font-size: 28px; margin-bottom: 40px; }
+    .info-item { flex-direction: column; margin-bottom: 16px; }
+    .info-year { margin-bottom: 2px; }
+}
+</style>
+</head>
+
+<body>
+
+<header class="top-navbar">
+    <div class="nav-left-group">
+        <div class="menu-toggle-btn" onclick="toggleMenu()">
+            <i class="fas fa-bars"></i>
+        </div>
+        <a href="about.html" class="lang-switch-btn" title="切換至中文">中文</a>
+    </div>
+    <div class="search-toggle-btn" onclick="openSearch()">
+        <i class="fas fa-search"></i>
+    </div>
+</header>
+
+<nav class="nav-panel" id="navPanel">
+    <a href="index.html" class="home-icon-btn" title="Home">
+        <i class="fas fa-home"></i>
+    </a>
+    <a href="about-en.html" class="menu-item active">About</a>
+    
+    <span class="menu-item" onclick="toggleArtMenu(event)">Artworks</span>
+    <div class="submenu" id="art-submenu">
+        <a href="genealogy.html" class="submenu-item">Genealogy</a>
+        <a href="pseudo-classic.html" class="submenu-item">Pseudo-Classic</a>
+        <a href="still-life.html" class="submenu-item">Still Life</a>
+    </div>
+    
+    <a href="writing.html" class="menu-item">Writing</a>
+</nav>
+
+<div class="search-overlay" id="searchOverlay">
+    <div class="close-search-btn" onclick="closeSearch()">
+        <i class="fas fa-times"></i>
+    </div>
+    <div class="search-box">
+        <input type="text" class="search-input" id="searchInput" placeholder="Search works or info..." oninput="performSearch()">
+    </div>
+    <div class="search-results" id="searchResults"></div>
+</div>
+
+<main class="main-content">
+
+    <h1>CV</h1>    
+
+    <section class="resume-section">
+        <div class="section-title">Education &amp; Experience</div>
+        <ul class="info-list">
+            <li class="info-item"><span class="info-year">2027~now</span><span class="info-text">M.A. in Art History and Visual Culture, Department of Fine Arts, Taipei National University of the Arts, Taiwan (In Progress)</span></li>
+            <li class="info-item"><span class="info-year">2021~2026</span><span class="info-text">B.A. in Chinese Literature, Double Major in Arts and Design (Studio Art Division), National Tsing Hua University, Taiwan</span></li>
+            <li class="info-item"><span class="info-year">2022~2025</span><span class="info-text">Reporter, Editor, and Deputy Editor-in-Chief, NTHU Lemon News (Student Press), Taiwan</span></li>
+        </ul>
+    </section>
+
+    <section class="resume-section">
+        <div class="section-title">Publications</div>
+        <ul class="info-list">
+            <li class="info-item"><span class="info-year">2026</span><span class="info-text">Insomnia Diary, Vol. 4. Taipei: Self-published. (Supported by the Grant for Picture Book and Illustrated Book Creation and Publishing Promotion, Ministry of Culture, Taiwan)</span></li>
+            <li class="info-item"><span class="info-year">2025</span><span class="info-text">One Dollar. Taipei: Self-published.</span></li>
+            <li class="info-item"><span class="info-year">2024</span><span class="info-text">Insomnia Diary, Vol. 3. Taipei: Self-published.</span></li>
+            <li class="info-item"><span class="info-year"></span><span class="info-text">Hsinchu City Artists Series: Juin Shieh. Hsinchu: Cultural Affairs Bureau, Hsinchu City Government.</span></li>
+            <li class="info-item"><span class="info-year">2023</span><span class="info-text">Insomnia Diary, Vol. 2. Taipei: Self-published.</span></li>
+            <li class="info-item"><span class="info-year"></span><span class="info-text">Insomnia Diary, Vol. 1. Taipei: Self-published.</span></li>
+            <li class="info-item"><span class="info-year">2018</span><span class="info-text">Worry Exchange Platform (Illustrator). Taipei: Department of Education, Taipei City Government.</span></li>
+        </ul>
+    </section>
+
+    <section class="resume-section">
+        <div class="section-title">Awards</div>
+        <ul class="info-list">
+            <li class="info-item"><span class="info-year">2025</span><span class="info-text">Undergraduate Academic Excellence Award, Interdisciplinary Program of Tsing Hua College, National Tsing Hua University, Hsinchu, Taiwan</span></li>
+            <li class="info-item"><span class="info-year">2024</span><span class="info-text">Bronze Award, Creation Category, Spring of NTHU Art Excellence Awards, for "Shang Xie," Hsinchu, Taiwan</span></li>
+            <li class="info-item"><span class="info-year"></span><span class="info-text">Academic Excellence Award for Studio Art Review (Spring Semester, AY 2023–2024), Department of Arts and Design, National Tsing Hua University, Hsinchu, Taiwan</span></li>
+            <li class="info-item"><span class="info-year">2023</span><span class="info-text">Honorable Mention, Creation Category, Spring of NTHU Art Excellence Awards, for "Uncontrolled Progress," Hsinchu, Taiwan</span></li>
+            <li class="info-item"><span class="info-year"></span><span class="info-text">Shortlisted, Picture Book Text Creation Award, 35th Hsin Yi Children's Literature Awards, for "One Yuan," Taipei, Taiwan</span></li>
+            <li class="info-item"><span class="info-year"></span><span class="info-text">Honorable Mention, Western Media Category, Hsinchu Fine Arts Exhibition, for "A Cloud at the Edge of the Sky," Hsinchu, Taiwan</span></li>
+            <li class="info-item"><span class="info-year"></span><span class="info-text">Dean's / Academic Honor Roll Award, Department of Chinese Literature, College of Humanities and Social Sciences, National Tsing Hua University, Hsinchu, Taiwan</span></li>
+            <li class="info-item"><span class="info-year"></span><span class="info-text">Academic Excellence Award for Studio Art Review (Spring Semester, AY 2022–2023), Department of Arts and Design, National Tsing Hua University, Hsinchu, Taiwan</span></li>
+            <li class="info-item"><span class="info-year">2022</span><span class="info-text">Shortlisted, Dianmei Illustration Award, for "Who Knows What Is Good or Bad?," Taipei, Taiwan</span></li>
+            <li class="info-item"><span class="info-year"></span><span class="info-text">Distinction Award, Creation Category, Spring of NTHU Art Excellence Awards, for "Sisters," Hsinchu, Taiwan</span></li>
+            <li class="info-item"><span class="info-year"></span><span class="info-text">Academic Honor Roll Award, Interdisciplinary Program of Tsing Hua College, National Tsing Hua University, Hsinchu, Taiwan</span></li>
+            <li class="info-item"><span class="info-year">2020</span><span class="info-text">Special Jury Prize (Top Honor), Comics Category (Senior High School Art Division), National Student Art Competition (AY 2019–2020), for "Grandma Is a Great Countrywoman," Taiwan</span></li>
+            <li class="info-item"><span class="info-year">2019</span><span class="info-text">Special Jury Prize (Top Honor), Comics Category (Senior High School Art Division), National Student Art Competition (AY 2018–2019), for "Grandpa's Truck," Taiwan</span></li>
+        </ul>
+    </section>
+
+    <section class="resume-section">
+        <div class="section-title">Exhibitions</div>
+        
+        <div class="sub-section-title">Solo Exhibitions</div>
+        <ul class="info-list">
+            <li class="info-item"><span class="info-year">2025</span><span class="info-text">Lukewarm Daily Life, Gallery II, NTHU Art Center, Hsinchu, Taiwan</span></li>
+            <li class="info-item"><span class="info-year">2024</span><span class="info-text">Insomnia Diary, Ze Space, National Tsing Hua University, Hsinchu, Taiwan</span></li>
+        </ul>
+
+        <div class="sub-section-title">Group Exhibitions &amp; Book Fairs</div>
+        <ul class="info-list">
+            <li class="info-item"><span class="info-year">2027</span><span class="info-text">Memory: Egg &amp; Tomato Picture Book &amp; ZINE Mini Fair, boven Magazine Library, Taipei, Taiwan</span></li>
+            <li class="info-item"><span class="info-year">2026</span><span class="info-text">TDCC Art Award, King Car Cultural and Educational Foundation (Chengde Gallery), Taipei, Taiwan</span></li>
+            <li class="info-item"><span class="info-year"></span><span class="info-text">Young Art Kaohsiung, Warehouse P3, Pier-2 Art Center, Kaohsiung, Taiwan (Jury Award)</span></li>
+            <li class="info-item"><span class="info-year"></span><span class="info-text">Fake Art Book Fair: Zines for Change, Creative Space, Songshan Cultural and Creative Park, Taipei, Taiwan</span></li>
+            <li class="info-item"><span class="info-year"></span><span class="info-text">Journey of Youth, Bluerider ART, Taipei, Taiwan</span></li>
+            <li class="info-item"><span class="info-year"></span><span class="info-text">zine・zip, Chengfeng Bookstore, Kaohsiung, Taiwan</span></li>
+            <li class="info-item"><span class="info-year"></span><span class="info-text">Taipei International Book Exhibition, TWTC Hall 1, Taipei, Taiwan</span></li>
+            <li class="info-item"><span class="info-year">2025</span><span class="info-text">Southern Comics Festival – Indie Comics Fair, Floating Image Studio, Xizhuwei Cultural &amp; Creative Park, Tainan, Taiwan</span></li>
+            <li class="info-item"><span class="info-year"></span><span class="info-text">Young Art Kaohsiung, Warehouse P3, Pier-2 Art Center, Kaohsiung, Taiwan</span></li>
+            <li class="info-item"><span class="info-year"></span><span class="info-text">Spring of NTHU, NTHU Art Center, Hsinchu, Taiwan</span></li>
+            <li class="info-item"><span class="info-year"></span><span class="info-text">Tainan Art Print Fair, Wu Garden Assembly Hall, Tainan, Taiwan</span></li>
+            <li class="info-item"><span class="info-year"></span><span class="info-text">Art Taichung, Millennium Hotel Taichung, Taichung, Taiwan</span></li>
+            <li class="info-item"><span class="info-year"></span><span class="info-text">Youth Ridge Group Exhibition, Keyuan Art, Taichung, Taiwan</span></li>
+            <li class="info-item"><span class="info-year"></span><span class="info-text">MEWE Island, NTHU Art Center &amp; Gallery II, Hsinchu, Taiwan</span></li>
+            <li class="info-item"><span class="info-year"></span><span class="info-text">Osaka Art Book Fair, Seaside Studio CASO, Osaka, Japan</span></li>
+            <li class="info-item"><span class="info-year"></span><span class="info-text">New Voices in Art, Dadun Gallery, Taichung, Taiwan</span></li>
+            <li class="info-item"><span class="info-year"></span><span class="info-text">ME WE EW, Woolloomooloo Xhibit, Taipei, Taiwan</span></li>
+            <li class="info-item"><span class="info-year"></span><span class="info-text">Life and Context in Contemporary Art, Ze Space, National Tsing Hua University, Hsinchu, Taiwan</span></li>
+            <li class="info-item"><span class="info-year"></span><span class="info-text">Taipei International Book Exhibition, TWTC Hall 1, Taipei, Taiwan</span></li>
+            <li class="info-item"><span class="info-year">2024</span><span class="info-text">Taichung Art Book Fair, R04 Vision Pavilion, Taichung, Taiwan</span></li>
+            <li class="info-item"><span class="info-year"></span><span class="info-text">Spring of NTHU, NTHU Art Center, Hsinchu, Taiwan</span></li>
+            <li class="info-item"><span class="info-year"></span><span class="info-text">Grazing &amp; Browsing Zine Open Call Exhibition, Mao Ci Space, Taichung, Taiwan</span></li>
+            <li class="info-item"><span class="info-year"></span><span class="info-text">Taipei International Book Exhibition, TWTC Hall 1, Taipei, Taiwan</span></li>
+            <li class="info-item"><span class="info-year"></span><span class="info-text">Bangkok Art Book Fair, Corner House, Bangkok, Thailand</span></li>
+            <li class="info-item"><span class="info-year"></span><span class="info-text">Department of Arts and Design Final Critique Outstanding Works Exhibition, Ze Space, NTHU, Hsinchu, Taiwan</span></li>
+            <li class="info-item"><span class="info-year">2023</span><span class="info-text">Fool's Book Day, Library Exhibition Space, Taiwan Contemporary Culture Lab (C-LAB), Taipei, Taiwan</span></li>
+            <li class="info-item"><span class="info-year"></span><span class="info-text">Comics Gathering, Floating Image Studio, Xizhuwei Cultural &amp; Creative Park, Tainan, Taiwan</span></li>
+            <li class="info-item"><span class="info-year"></span><span class="info-text">Spring of NTHU, NTHU Art Center, Hsinchu, Taiwan</span></li>
+            <li class="info-item"><span class="info-year"></span><span class="info-text">Hsinchu Fine Arts Exhibition, Hsinchu County Cultural Affairs Bureau Art Museum, Hsinchu, Taiwan</span></li>
+            <li class="info-item"><span class="info-year"></span><span class="info-text">Department of Arts and Design Final Critique Outstanding Works Exhibition, Ze Space, NTHU, Hsinchu, Taiwan</span></li>
+            <li class="info-item"><span class="info-year">2022</span><span class="info-text">Where Hope Lies, Dianmei Art Space, Taipei, Taiwan</span></li>
+            <li class="info-item"><span class="info-year"></span><span class="info-text">Spring of NTHU, NTHU Art Center, Hsinchu, Taiwan</span></li>
+            <li class="info-item"><span class="info-year">2021</span><span class="info-text">OMEGAVISION, Trench, New North Building, Affiliated Senior High School of NTNU, Taipei, Taiwan</span></li>
+            <li class="info-item"><span class="info-year">2020</span><span class="info-text">Deeply Carved, Trench, New North Building, Affiliated Senior High School of NTNU, Taipei, Taiwan</span></li>
+            <li class="info-item"><span class="info-year"></span><span class="info-text">Autumn Chrysanthemum Boys Club, Trench, New North Building, Affiliated Senior High School of NTNU, Taipei, Taiwan</span></li>
+            <li class="info-item"><span class="info-year">2019</span><span class="info-text">Half-Baked, Trench, New North Building, Affiliated Senior High School of NTNU, Taipei, Taiwan</span></li>
+        </ul>
+    </section>
+
+    <section class="resume-section">
+        <div class="section-title">Collections</div>
+        <ul class="info-list">
+            <li class="info-item"><span class="info-year">2026</span><span class="info-text">Taiwan Blue Magpie Pecks Head, On the Road, Seven Fairies, Herding Books, Capturing and Releasing Seven Times, Living Twice, Ghostless Mid-Summer Afternoon, Missing Noodle Soup, and Braised Duck Head Losing Its Flavor, Private Collections</span></li>
+            <li class="info-item"><span class="info-year">2025</span><span class="info-text">Shang Xie, National Tsing Hua University Collection</span></li>
+        </ul>
+    </section>
+
+</main>
+
+<script>
+const websiteData = [
+    { title: "CV / About", desc: "Education, Publications, Awards, Exhibitions", url: "about-en.html" },
+    { title: "Genealogy Series", desc: "Works centered on family life stories", url: "genealogy.html" },
+    { title: "Pseudo-Classic Series", desc: "Works using seals as a narrative medium", url: "pseudo-classic.html" },
+    { title: "Still Life Series", desc: "Still life works", url: "still-life.html" },
+    { title: "Writing", desc: "Essays and art writing", url: "writing.html" }
+];
+
+let autoCloseTimer = null;
+
+function toggleMenu() {
+    var panel = document.getElementById('navPanel');
+    panel.classList.toggle('open');
+    
+    if (panel.classList.contains('open')) {
+        resetAutoCloseTimer();
+    } else {
+        clearAutoCloseTimer();
+    }
+}
+
+function resetAutoCloseTimer() {
+    clearAutoCloseTimer(); 
+    autoCloseTimer = setTimeout(function() {
+        var panel = document.getElementById('navPanel');
+        if (panel.classList.contains('open')) {
+            panel.classList.remove('open');
+        }
+    }, 5000); 
+}
+
+function clearAutoCloseTimer() {
+    if (autoCloseTimer) {
+        clearTimeout(autoCloseTimer);
+        autoCloseTimer = null;
+    }
+}
+
+function toggleArtMenu(event) {
+    event.stopPropagation(); 
+    var submenu = document.getElementById('art-submenu');
+    submenu.classList.toggle('open');
+    
+    resetAutoCloseTimer();
+}
+
+function openSearch() {
+    document.getElementById('searchOverlay').classList.add('open');
+    document.getElementById('searchInput').value = ""; 
+    document.getElementById('searchResults').innerHTML = ""; 
+    setTimeout(() => {
+        document.getElementById('searchInput').focus();
+    }, 100);
+}
+
+function closeSearch() {
+    document.getElementById('searchOverlay').classList.remove('open');
+}
+
+function performSearch() {
+    const query = document.getElementById('searchInput').value.trim().toLowerCase();
+    const resultsContainer = document.getElementById('searchResults');
+    
+    if (query === "") {
+        resultsContainer.innerHTML = "";
+        return;
+    }
+    
+    const filteredData = websiteData.filter(item => 
+        item.title.toLowerCase().includes(query) || 
+        item.desc.toLowerCase().includes(query)
+    );
+    
+    if (filteredData.length > 0) {
+        let htmlContent = "";
+        filteredData.forEach(item => {
+            htmlContent += `
+                <a href="${item.url}" class="result-item">
+                    <div class="result-title">${item.title}</div>
+                    <div class="result-desc">${item.desc}</div>
+                </a>
+            `;
+        });
+        resultsContainer.innerHTML = htmlContent;
+    } else {
+        resultsContainer.innerHTML = `<div class="no-result">No matching works or information found for "${query}"</div>`;
+    }
+}
+
+document.addEventListener('click', function(event) {
+    var panel = document.getElementById('navPanel');
+    var toggleBtn = document.querySelector('.menu-toggle-btn');
+    if (panel.classList.contains('open') && !panel.contains(event.target) && !toggleBtn.contains(event.target)) {
+        panel.classList.remove('open');
+        clearAutoCloseTimer();
+    }
+});
+</script>
+
+</body>
+</html>
