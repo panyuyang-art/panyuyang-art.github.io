@@ -39,7 +39,7 @@ body {
 }
 .menu-toggle-btn:hover, .search-toggle-btn:hover { opacity: 0.7; }
 
-/* 浮空下拉式小側欄 panel（白底紫字，對應 #574C57） */
+/* 浮空下拉式小側欄 panel */
 .nav-panel { 
     position: fixed; 
     top: 70px; 
@@ -189,7 +189,7 @@ body {
 /* 中央主要內容區 */
 .main-content { 
     margin: 0 auto; 
-    padding: 120px 40px 60px 40px; 
+    padding: 120px 40px 80px 40px; 
     max-width: 900px; 
     width: 100%; 
     box-sizing: border-box; 
@@ -199,22 +199,47 @@ body {
 h1 { 
     font-size: 24px; 
     font-weight: normal; 
-    margin-bottom: 20px; 
+    margin-bottom: 40px; 
     letter-spacing: 2px; 
 }
 
-/* 建立中的提示小字樣式 */
-.building-notice {
-    font-size: 14px;
-    letter-spacing: 2px;
-    color: rgba(255, 255, 255, 0.6);
+/* 🖼️ 靜物作品網格：桌機 3 欄 */
+.still-life-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
 }
 
+.artwork-card {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    overflow: hidden;
+    background-color: rgba(255, 255, 255, 0.12);
+}
+
+.artwork-card img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.3s ease, opacity 0.25s ease;
+}
+
+.artwork-card img:hover {
+    transform: scale(1.03);
+    opacity: 0.92;
+}
+
+/* 📱 手機版：1 欄 */
 @media (max-width: 768px) {
     .top-navbar { padding: 25px 25px; }
     .nav-panel { left: 25px; top: 65px; } 
     .close-search-btn { right: 25px; top: 25px; }
-    .main-content { padding: 100px 25px 40px 25px; }
+    .main-content { padding: 100px 25px 60px 25px; }
+    .still-life-grid {
+        grid-template-columns: 1fr;
+        gap: 24px;
+    }
 }
 </style>
 </head>
@@ -247,11 +272,30 @@ h1 {
 </div>
 
 <main class="main-content">
-    <h1>靜物系列</h1> 
-    <div class="building-notice">網頁尚在建立中，所以還看不到</div>
+    <h1>靜物系列</h1>
+    <div class="still-life-grid" id="stillLifeGrid"></div>
 </main>
 
 <script>
+// 自動載入 靜物01.jpg ~ 靜物36.jpg
+(function renderStillLifeGallery() {
+    const grid = document.getElementById('stillLifeGrid');
+    const totalCount = 36;
+    let html = '';
+
+    for (let i = 1; i <= totalCount; i++) {
+        const num = String(i).padStart(2, '0');
+        const filename = `靜物${num}.jpg`;
+        html += `
+            <div class="artwork-card">
+                <img src="${filename}" alt="靜物系列 ${num}" loading="lazy">
+            </div>
+        `;
+    }
+
+    grid.innerHTML = html;
+})();
+
 const websiteData = [
     { title: "簡介CV", desc: "學歷, 出版, 得獎, 展覽紀錄", url: "about.html" },
     { title: "族譜系列", desc: "環繞家人的生活故事的系列創作", url: "genealogy.html" },
