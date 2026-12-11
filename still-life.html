@@ -17,7 +17,119 @@ body {
     min-height: 100vh; 
     overflow-x: hidden; 
 }
+/* 🔍 電腦版燈箱檢視與局部放大 */
+.artwork-card {
+    cursor: pointer;
+}
 
+.lightbox-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background-color: rgba(0, 0, 0, 0.92);
+    z-index: 400;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    user-select: none;
+}
+
+.lightbox-overlay.open {
+    display: flex;
+}
+
+.lightbox-close {
+    position: fixed;
+    top: 28px;
+    right: 36px;
+    font-size: 28px;
+    color: #ffffff;
+    cursor: pointer;
+    z-index: 420;
+    opacity: 0.85;
+    transition: opacity 0.2s;
+}
+.lightbox-close:hover {
+    opacity: 1;
+}
+
+.lightbox-nav {
+    position: fixed;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 28px;
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.12);
+    border: none;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    cursor: pointer;
+    z-index: 420;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.2s;
+}
+.lightbox-nav:hover {
+    background: rgba(255, 255, 255, 0.25);
+}
+.lightbox-prev { left: 28px; }
+.lightbox-next { right: 28px; }
+
+.lightbox-stage {
+    width: min(76vw, 76vh);
+    height: min(76vw, 76vh);
+    overflow: hidden;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 4px;
+}
+
+.lightbox-img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    transform-origin: center center;
+    transition: transform 0.15s ease-out;
+    cursor: zoom-in;
+}
+
+.lightbox-img.zoomed {
+    cursor: grab;
+    transition: none; /* 拖曳時取消 transition，跟手更即時 */
+}
+
+.lightbox-img.dragging {
+    cursor: grabbing;
+}
+
+.lightbox-caption {
+    margin-top: 16px;
+    font-size: 14px;
+    letter-spacing: 2px;
+    color: rgba(255, 255, 255, 0.85);
+}
+
+.lightbox-hint {
+    margin-top: 6px;
+    font-size: 12px;
+    letter-spacing: 1px;
+    color: rgba(255, 255, 255, 0.55);
+}
+
+@media (max-width: 768px) {
+    .artwork-card {
+        cursor: default;
+    }
+    .lightbox-overlay,
+    .lightbox-overlay.open {
+        display: none !important;
+    }
+}
+    
 /* 頂部導覽列 */
 .top-navbar { 
     position: fixed; 
@@ -276,7 +388,183 @@ h1 {
     <div class="still-life-grid" id="stillLifeGrid"></div>
 </main>
 
+<div class="lightbox-overlay" id="lightboxOverlay" onclick="handleBackdropClick(event)">
+    <div class="lightbox-close" onclick="closeLightbox()" title="關閉 (Esc)">
+        <i class="fas fa-times"></i>
+    </div>
+    <button type="button" class="lightbox-nav lightbox-prev" onclick="stepLightbox(-1, event)" title="上一張">
+        <i class="fas fa-chevron-left"></i>
+    </button>
+    <button type="button" class="lightbox-nav lightbox-next" onclick="stepLightbox(1, event)" title="下一張">
+        <i class="fas fa-chevron-right"></i>
+    </button>
+
+    <div class="lightbox-stage" id="lightboxStage">
+        <img src="" alt="" class="lightbox-img" id="lightboxImg">
+    </div>
+    <div class="lightbox-caption" id="lightboxCaption"></div>
+    <div class="lightbox-hint">點擊圖片放大／還原 ・ 滾輪縮放 ・ 放大後拖曳看細節 ・ Esc 關閉</div>
+</div>
+
 <script>
+let currentIndex = 0;
+let scale = 1;
+let translateX = 0;
+let translateY = 0;
+let isDragging = false;
+let dragStartX = 0;
+let dragStartY = 0;
+let movedDuringDrag = false;
+
+const lightboxOverlay = document.getElementById('lightboxOverlay');
+const lightboxImg = document.getElementById('lightboxImg');
+const lightboxStage = document.getElementById('lightboxStage');
+const lightboxCaption = document.getElementById('lightboxCaption');
+
+function isDesktopView() {
+    return window.innerWidth > 768;
+}
+
+function resetTransform() {
+    scale = 1;
+    translateX = 0;
+    translateY = 0;
+    updateTransform();
+}
+
+function clampTranslation() {
+    if (scale <= 1) {
+        translateX = 0;
+        translateY = 0;
+        return;
+    }
+    const stageRect = lightboxStage.getBoundingClientRect();
+    const maxOffsetX = ((scale - 1) * stageRect.width) / 2;
+    const maxOffsetY = ((scale - 1) * stageRect.height) / 2;
+    translateX = Math.max(-maxOffsetX, Math.min(maxOffsetX, translateX));
+    translateY = Math.max(-maxOffsetY, Math.min(maxOffsetY, translateY));
+}
+
+function updateTransform() {
+    clampTranslation();
+    lightboxImg.style.transform = `translate(${translateX}px, ${translateY}px) scale(${scale})`;
+    if (scale > 1) {
+        lightboxImg.classList.add('zoomed');
+    } else {
+        lightboxImg.classList.remove('zoomed');
+    }
+}
+
+function openLightbox(index) {
+    if (!isDesktopView()) return;
+    currentIndex = (index + 36) % 36;
+    const num = String(currentIndex + 1).padStart(2, '0');
+    lightboxImg.src = `靜物${num}.jpg`;
+    lightboxImg.alt = `靜物系列 ${num}`;
+    lightboxCaption.textContent = `靜物 ${num} / 36`;
+    resetTransform();
+    lightboxOverlay.classList.add('open');
+    document.body.style.overflow = 'hidden';
+}
+
+function closeLightbox() {
+    lightboxOverlay.classList.remove('open');
+    document.body.style.overflow = '';
+    resetTransform();
+}
+
+function stepLightbox(delta, event) {
+    if (event) event.stopPropagation();
+    openLightbox(currentIndex + delta);
+}
+
+function handleBackdropClick(event) {
+    if (event.target === lightboxOverlay) {
+        closeLightbox();
+    }
+}
+
+function setZoomAtPoint(newScale, clientX, clientY) {
+    const clampedScale = Math.max(1, Math.min(4, Number(newScale.toFixed(2))));
+    if (clampedScale === scale) return;
+
+    const rect = lightboxStage.getBoundingClientRect();
+    const centerX = rect.left + rect.width / 2;
+    const centerY = rect.top + rect.height / 2;
+
+    if (clampedScale === 1) {
+        scale = 1;
+        translateX = 0;
+        translateY = 0;
+    } else {
+        const dx = clientX - centerX - translateX;
+        const dy = clientY - centerY - translateY;
+        const ratio = clampedScale / scale;
+        translateX = clientX - centerX - dx * ratio;
+        translateY = clientY - centerY - dy * ratio;
+        scale = clampedScale;
+    }
+    updateTransform();
+}
+
+lightboxImg.addEventListener('mousedown', function(event) {
+    if (event.button !== 0 || !isDesktopView()) return;
+    event.stopPropagation();
+    movedDuringDrag = false;
+    if (scale > 1) {
+        isDragging = true;
+        dragStartX = event.clientX - translateX;
+        dragStartY = event.clientY - translateY;
+        lightboxImg.classList.add('dragging');
+    }
+});
+
+window.addEventListener('mousemove', function(event) {
+    if (!isDragging) return;
+    const nextX = event.clientX - dragStartX;
+    const nextY = event.clientY - dragStartY;
+    if (Math.abs(nextX - translateX) > 3 || Math.abs(nextY - translateY) > 3) {
+        movedDuringDrag = true;
+    }
+    translateX = nextX;
+    translateY = nextY;
+    updateTransform();
+});
+
+window.addEventListener('mouseup', function() {
+    if (!isDragging) return;
+    isDragging = false;
+    lightboxImg.classList.remove('dragging');
+});
+
+lightboxImg.addEventListener('click', function(event) {
+    event.stopPropagation();
+    if (movedDuringDrag) {
+        movedDuringDrag = false;
+        return;
+    }
+    if (scale === 1) {
+        setZoomAtPoint(2.5, event.clientX, event.clientY);
+    } else {
+        resetTransform();
+    }
+});
+
+lightboxStage.addEventListener('wheel', function(event) {
+    if (!lightboxOverlay.classList.contains('open') || !isDesktopView()) return;
+    event.preventDefault();
+    event.stopPropagation();
+    const step = event.deltaY < 0 ? 0.35 : -0.35;
+    setZoomAtPoint(scale + step, event.clientX, event.clientY);
+}, { passive: false });
+
+document.addEventListener('keydown', function(event) {
+    if (!lightboxOverlay.classList.contains('open')) return;
+    if (event.key === 'Escape') closeLightbox();
+    if (event.key === 'ArrowLeft') openLightbox(currentIndex - 1);
+    if (event.key === 'ArrowRight') openLightbox(currentIndex + 1);
+});
+
 // 自動載入 靜物01.jpg ~ 靜物36.jpg
 (function renderStillLifeGallery() {
     const grid = document.getElementById('stillLifeGrid');
@@ -294,6 +582,10 @@ h1 {
     }
 
     grid.innerHTML = html;
+    
+    grid.querySelectorAll('.artwork-card').forEach((card, idx) => {
+    card.addEventListener('click', () => openLightbox(idx));
+});
 })();
 
 const websiteData = [
